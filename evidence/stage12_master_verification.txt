@@ -1,0 +1,50 @@
+=== FinLedger Cloud v3.0 Master Verification (2026-12-22T01:27:34+05:00) ===
+Headers leaked -> Server: nginx | X-Powered-By: None
+------------------------------------------------------------
+/robots.txt            -> HTTP 404 (23 bytes)
+/admin/panel           -> HTTP 403 (146 bytes)
+/docs                  -> HTTP 404 (22 bytes)
+/openapi.json          -> HTTP 404 (22 bytes)
+/api/v1/health         -> HTTP 200 (91 bytes)
+/does-not-exist-404    -> HTTP 404 (23 bytes)
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- ~/finledger-v3/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: ~/finledger-v3
+plugins: platformdirs-4.16.0, anyio-4.16.0
+collecting ... collected 32 items
+
+scripts/test_stage03_auth.py::test_cookie_armor_flags PASSED             [  3%]
+scripts/test_stage03_auth.py::test_no_username_enumeration PASSED        [  6%]
+scripts/test_stage03_auth.py::test_rate_limit_429 PASSED                 [  9%]
+scripts/test_stage03_auth.py::test_mfa_gate_rotation_and_replay PASSED   [ 12%]
+scripts/test_stage04_oidc_jwt.py::test_pkce_s256_required PASSED         [ 15%]
+scripts/test_stage04_oidc_jwt.py::test_auth_code_single_use PASSED       [ 18%]
+scripts/test_stage04_oidc_jwt.py::test_bff_cookie_no_token_in_body PASSED [ 21%]
+scripts/test_stage04_oidc_jwt.py::test_jwt_unsigned_alg_none_rejected PASSED [ 25%]
+scripts/test_stage05_authz.py::test_bola_same_tenant_read_allowed PASSED [ 28%]
+scripts/test_stage05_authz.py::test_bola_cross_tenant_read_blocked PASSED [ 31%]
+scripts/test_stage05_authz.py::test_bfla_analyst_cannot_export_all PASSED [ 34%]
+scripts/test_stage05_authz.py::test_mass_assignment_protected_fields PASSED [ 37%]
+scripts/test_stage06_sqli_xxe.py::test_sqli_parameterized_blocks_tautology PASSED [ 40%]
+scripts/test_stage06_sqli_xxe.py::test_xml_rejects_non_xml_content_type_415 PASSED [ 43%]
+scripts/test_stage06_sqli_xxe.py::test_xml_rejects_oversized_body_413 PASSED [ 46%]
+scripts/test_stage06_sqli_xxe.py::test_xml_rejects_dtd_declaration_400 PASSED [ 50%]
+scripts/test_stage07_ssrf_race.py::test_ssrf_blocks_internal_imds_and_non_https PASSED [ 53%]
+scripts/test_stage07_ssrf_race.py::test_ssrf_allows_https_global_ip_without_redirects PASSED [ 56%]
+scripts/test_stage07_ssrf_race.py::test_idempotency_key_blocks_duplicate_transfer PASSED [ 59%]
+scripts/test_stage07_ssrf_race.py::test_concurrent_race_prevents_double_spend PASSED [ 62%]
+scripts/test_stage08_encoding.py::test_valid_receipt_filename_allowed PASSED [ 65%]
+scripts/test_stage08_encoding.py::test_double_encoded_traversal_blocked PASSED [ 68%]
+scripts/test_stage08_encoding.py::test_unicode_fullwidth_traversal_blocked PASSED [ 71%]
+scripts/test_stage08_encoding.py::test_unicode_fullwidth_markup_in_memo_blocked PASSED [ 75%]
+scripts/test_stage09_browser_sec.py::test_cors_blocks_untrusted_and_null_origins PASSED [ 78%]
+scripts/test_stage09_browser_sec.py::test_html_preview_escapes_markup_tags PASSED [ 81%]
+scripts/test_stage09_browser_sec.py::test_csp_enforces_w3c_trusted_types_and_frame_ancestors PASSED [ 84%]
+scripts/test_stage09_browser_sec.py::test_security_headers_nosniff_and_hsts PASSED [ 87%]
+scripts/test_stage10_ai_sec.py::test_rag_pre_retrieval_blocks_cross_tenant_leak PASSED [ 90%]
+scripts/test_stage10_ai_sec.py::test_indirect_injection_isolated_in_inert_envelope PASSED [ 93%]
+scripts/test_stage10_ai_sec.py::test_markdown_image_exfiltration_stripped PASSED [ 96%]
+scripts/test_stage10_ai_sec.py::test_high_risk_tool_requires_428_human_confirmation PASSED [100%]
+
+============================== 32 passed in 2.06s ==============================

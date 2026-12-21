@@ -1,0 +1,44 @@
+services:
+  finledger-db:
+    image: postgres:16-alpine
+    container_name: finledger-db
+    environment:
+      - POSTGRES_USER=finledger_app
+      - POSTGRES_PASSWORD=finledger_dev_pw
+      - POSTGRES_DB=finledger
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finledger_app -d finledger"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    networks:
+      - finledger-net
+
+  finledger-api:
+    build: ./services/api
+    container_name: finledger-api
+    environment:
+      - HARDENED_MODE=${HARDENED_MODE:-false}
+      - DATABASE_URL=postgresql://finledger_app:finledger_dev_pw@finledger-db:5432/finledger
+    depends_on:
+      finledger-db:
+        condition: service_healthy
+    networks:
+      - finledger-net
+
+  nginx-edge:
+    image: nginx:1.27-alpine
+    container_name: finledger-edge
+    ports:
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - finledger-api
+    networks:
+      - finledger-net
+
+networks:
+  finledger-net:
+    driver: bridge

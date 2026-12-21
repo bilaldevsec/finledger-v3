@@ -1,0 +1,42 @@
+name: FinLedger AppSec CI Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  shift-left-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secret Scanning (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SAST & SCA Tools
+        run: pip install semgrep pip-audit pytest requests
+
+      - name: SAST — Custom FinLedger Semgrep Rules
+        run: semgrep --config security/semgrep-finledger.yml services/api/
+
+      - name: SCA — Dependency CVE Audit
+        run: pip-audit -r services/api/requirements.txt
+
+      - name: DAST / Security-TDD Suite (HARDENED_MODE=true)
+        run: |
+          HARDENED_MODE=true docker compose up -d --build
+          sleep 5
+          pytest scripts/test_stage03_auth.py scripts/test_stage04_oidc_jwt.py \
+                 scripts/test_stage05_authz.py scripts/test_stage06_sqli_xxe.py \
+                 scripts/test_stage07_ssrf_race.py scripts/test_stage08_encoding.py \
+                 scripts/test_stage09_browser_sec.py scripts/test_stage10_ai_sec.py -v

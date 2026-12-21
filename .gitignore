@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+infra/nginx/certs/*.key
+infra/nginx/certs/*.crt
+evidence/burp-cacert.*

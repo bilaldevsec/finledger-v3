@@ -1,0 +1,18 @@
+rules:
+  - id: finledger-jwt-signature-disabled
+    languages: [python]
+    severity: ERROR
+    message: "JWT signature verification is disabled. Pin algorithms=['RS256'] with a verified JWKS public key."
+    pattern: 'jwt.decode($TOK, options={"verify_signature": False})'
+
+  - id: finledger-unsafe-stdlib-xml
+    languages: [python]
+    severity: ERROR
+    message: "Unsafe stdlib XML parser detected. Use defusedxml.ElementTree with forbid_dtd=True."
+    pattern: 'stdlib_et.fromstring($RAW)'
+
+  - id: finledger-unarmored-session-cookie
+    languages: [python]
+    severity: WARNING
+    message: "Session cookie missing __Host- prefix, httponly=True, and secure=True."
+    pattern: 'response.set_cookie($NAME, $VAL, path="/")'
